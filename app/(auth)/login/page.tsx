@@ -16,7 +16,7 @@ export default function LoginPage() {
     const handleSubmit = async (e: React.FormEvent) => {
         e.preventDefault();
         
-        // 1. Kiểm tra xem người dùng đã nhập đủ thông tin chưa (Phải làm ĐẦU TIÊN)
+        // 1. Kiểm tra xem người dùng đã nhập đủ thông tin chưa
         if (!email || !password) {
             setErrorMessage('Vui lòng nhập đầy đủ Email và Mật khẩu!');
             return;
@@ -36,8 +36,9 @@ export default function LoginPage() {
 
             // 4. Xử lý kết quả trả về
             if (result?.error) {
-                // Nếu sai mật khẩu/email, NextAuth sẽ ném lỗi vào đây
-                setErrorMessage('Tài khoản hoặc mật khẩu không đúng!'); 
+                // ĐÃ SỬA: Lấy thông báo lỗi trực tiếp từ cấu hình NextAuth
+                // (VD: "Tài khoản chưa xác thực...", "Mật khẩu không đúng...")
+                setErrorMessage(result.error); 
             } else {
                 // Đăng nhập thành công
                 router.push('/');
@@ -189,7 +190,7 @@ export default function LoginPage() {
 
                         <div className="mt-10 text-center">
                             <p className="text-on-surface-variant text-sm font-label">
-                                Don't have an account? <a className="text-primary font-bold hover:underline" href="/register">Create an account</a>
+                                Don't have an account? <Link className="text-primary font-bold hover:underline" href="/register">Create an account</Link>
                             </p>
                         </div>
 

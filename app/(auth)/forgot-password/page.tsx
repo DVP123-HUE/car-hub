@@ -3,6 +3,7 @@
 import React, { useState } from 'react';
 import Link from 'next/link';
 import { CarFront } from 'lucide-react';
+// Đã xóa import useRouter vì chúng ta không muốn tự động chuyển trang nữa
 
 export default function ForgotPasswordPage() {
     const [email, setEmail] = useState('');
@@ -11,40 +12,44 @@ export default function ForgotPasswordPage() {
     const [error, setError] = useState('');
 
     const handleSubmit = async (e: React.FormEvent) => {
+        // 1. Chặn HTML tự động refresh/chuyển trang
         e.preventDefault();
+        
+        // Reset lại thông báo mỗi lần bấm nút
         setMessage('');
         setError('');
 
         if (!email) {
-            setError('Vui lòng nhập địa chỉ email!');
+            setError('Please enter your email address!');
             return;
         }
 
         setIsLoading(true);
 
         try {
-            // Gọi API gửi email reset mật khẩu (Chúng ta sẽ tạo API này sau)
+            // 2. MỞ KHÓA GỌI API THẬT
             const res = await fetch('/api/forgot-password', {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({ email }),
             });
 
-            const textData = await res.text();
-            
-            console.log("Server trả về nguyên văn:", textData);
+            const data = await res.json();
 
-            if (!res.ok) {
-                throw new Error(`Lỗi Server (${res.status}): ${textData.substring(0, 100)}...`);
+            // 3. Xử lý kết quả trả về từ Backend
+            if (res.ok) {
+                // Hiện thông báo thành công màu xanh và làm trống ô nhập
+                setMessage(data.message || "Vui lòng kiểm tra email của bạn để lấy liên kết khôi phục.");
+                setEmail('');
+            } else {
+                // Hiện lỗi màu đỏ (vd: "Vui lòng cung cấp email")
+                setError(data.message || "Có lỗi xảy ra, vui lòng thử lại.");
             }
 
-            const data = JSON.parse(textData);
-
-            setMessage('Nếu email tồn tại trong hệ thống, chúng tôi đã gửi cho bạn một liên kết để đặt lại mật khẩu. Vui lòng kiểm tra hộp thư đến (và cả thư rác).');
-            setEmail(''); // Xóa form
+            // ĐÃ XÓA router.push() Ở ĐÂY ĐỂ TRANG ĐỨNG IM HIỆN THÔNG BÁO!
             
         } catch (err: any) {
-            setError(err.message);
+            setError("Lỗi hệ thống, không thể kết nối tới máy chủ lúc này!");
         } finally {
             setIsLoading(false);
         }
@@ -72,8 +77,8 @@ export default function ForgotPasswordPage() {
                     </div>
                 )}
                 {message && (
-                    <div className="mb-6 bg-tertiary-container/20 text-tertiary p-4 rounded-xl text-sm font-medium border border-tertiary/20 leading-relaxed">
-                        {message}
+                    <div className="mb-6 bg-tertiary-container/20 text-tertiary p-4 rounded-xl text-sm font-medium border border-tertiary/20 leading-relaxed text-center">
+                        ✅ {message}
                     </div>
                 )}
 

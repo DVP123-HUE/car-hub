@@ -38,6 +38,11 @@ export const authOptions: NextAuthOptions = {
           throw new Error("Mật khẩu không chính xác!");
         }
 
+        // ĐÃ THÊM: CHỐT CHẶN XÁC THỰC OTP
+        if (!user.isVerified) {
+          throw new Error("Tài khoản chưa xác thực! Vui lòng đăng ký lại hoặc kiểm tra email để xác thực.");
+        }
+
         // Trả về object user nếu thành công
         return {
           id: user.id.toString(), 

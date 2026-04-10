@@ -14,21 +14,49 @@ model User {
   email     String   @unique
   password  String?
   image     String?
+  isVerified       Boolean   @default(false) // Trạng thái xác thực (Mặc định là chưa)
+  verifyOtp        String?   // Cột để lưu mã OTP 6 số
+  otpExpiry        DateTime? // Thời gian hết hạn của OTP (thường là 5 phút)
   resetToken       String?   @unique
   resetTokenExpiry DateTime?
   createdAt DateTime @default(now())
   updatedAt        DateTime  @updatedAt
 }
 
-model Car {
-  id           String   @id @default(cuid()) // Dùng String cho an toàn với Next.js
-  make         String
-  model        String
-  year         Int
-  price        Int      // Đổi thành Int cho giống CarProps của bạn
-  fuel         String   // Sửa từ fuelType thành fuel
-  transmission String
-  seats        Int      // Thêm trường này vào
-  image        String   // Sửa từ imageUrl thành image
-  createdAt    DateTime @default(now())
+// Khai báo Enum cho trạng thái xe
+enum CarStatus {
+  AVAILABLE   // Sẵn sàng cho thuê
+  RENTED      // Đang có khách thuê
+  MAINTENANCE // Đang bảo dưỡng/Offline
 }
+
+model Car {
+  id           String    @id @default(cuid())
+  make         String    // Hãng xe (VD: Porsche)
+  model        String    // Dòng xe (VD: 911 Carrera S)
+  year         Int       // Đời xe
+  price        Int       // Giá thuê / ngày
+  fuel         String    // Nhiên liệu (Xăng, Điện...)
+  transmission String    // Hộp số (Tự động, Số sàn)
+  seats        Int       // Số chỗ ngồi
+  image        String    // Link ảnh
+  
+  // --- CÁC TRƯỜNG MỚI BỔ SUNG ---
+  mileage      Int       @default(0) // Số km đã đi
+  category     String    @default("Sedan") // Loại xe (SUV, Sport...)
+  description  String?   @db.Text // Mô tả chi tiết (dấu ? là không bắt buộc)
+  status       CarStatus @default(AVAILABLE) 
+  
+  createdAt    DateTime  @default(now())
+  updatedAt    DateTime  @default(now()) // Tự động cập nhật thời gian khi sửa
+  
+  // --- CHUẨN BỊ CHO TƯƠNG LAI (Chưa cần tạo bảng ngay) ---
+  // bookings  Booking[] 
+  // savedBy   SavedCar[]
+}
+
+enum Role {
+  USER
+  ADMIN
+}
+
