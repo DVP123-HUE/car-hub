@@ -2,6 +2,7 @@
 
 import React from 'react';
 import { CheckCircle2, ShieldCheck, MapPin } from 'lucide-react';
+import Link from 'next/link';
 
 const FeaturedSection = () => {
   return (
@@ -56,9 +57,13 @@ const FeaturedSection = () => {
             </li>
           </ul>
 
-          <button className="bg-[#151b29] text-white py-4 px-10 rounded-xl font-bold hover:bg-[#004fcd] transition-all shadow-lg active:scale-95">
+          {/* 2. THAY THẾ THẺ BUTTON BẰNG THẺ LINK TRỎ VỀ TRANG /services */}
+          <Link 
+            href="/services"
+            className="inline-block bg-[#151b29] text-white py-4 px-10 rounded-xl font-bold hover:bg-[#004fcd] transition-all shadow-lg active:scale-95 text-center"
+          >
             Learn More About Services
-          </button>
+          </Link>
         </div>
       </div>
     </section>

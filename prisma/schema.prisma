@@ -1,7 +1,7 @@
 // prisma/schema.prisma
 datasource db {
   provider = "mysql"
-  url      = env("DATABASE_URL") 
+  url      = env("DATABASE_URL")
 }
 
 generator client {
@@ -9,54 +9,86 @@ generator client {
 }
 
 model User {
-  id        Int      @id @default(autoincrement())
-  name      String?
-  email     String   @unique
-  password  String?
-  image     String?
-  isVerified       Boolean   @default(false) // Trạng thái xác thực (Mặc định là chưa)
-  verifyOtp        String?   // Cột để lưu mã OTP 6 số
-  otpExpiry        DateTime? // Thời gian hết hạn của OTP (thường là 5 phút)
+  id               Int       @id @default(autoincrement())
+  name             String?
+  email            String    @unique
+  password         String?
+  image            String?   @db.LongText
+  isVerified       Boolean   @default(false)
+  verifyOtp        String?
+  otpExpiry        DateTime?
   resetToken       String?   @unique
   resetTokenExpiry DateTime?
-  createdAt DateTime @default(now())
+  createdAt        DateTime  @default(now())
   updatedAt        DateTime  @updatedAt
-}
+  role             String    @default("USER")
 
-// Khai báo Enum cho trạng thái xe
-enum CarStatus {
-  AVAILABLE   // Sẵn sàng cho thuê
-  RENTED      // Đang có khách thuê
-  MAINTENANCE // Đang bảo dưỡng/Offline
+  // Quan hệ ngược
+  bookings  Booking[]
+  savedCars SavedCar[] // <--- THÊM DÒNG NÀY
 }
 
 model Car {
   id           String    @id @default(cuid())
-  make         String    // Hãng xe (VD: Porsche)
-  model        String    // Dòng xe (VD: 911 Carrera S)
-  year         Int       // Đời xe
-  price        Int       // Giá thuê / ngày
-  fuel         String    // Nhiên liệu (Xăng, Điện...)
-  transmission String    // Hộp số (Tự động, Số sàn)
-  seats        Int       // Số chỗ ngồi
-  image        String    // Link ảnh
-  
-  // --- CÁC TRƯỜNG MỚI BỔ SUNG ---
-  mileage      Int       @default(0) // Số km đã đi
-  category     String    @default("Sedan") // Loại xe (SUV, Sport...)
-  description  String?   @db.Text // Mô tả chi tiết (dấu ? là không bắt buộc)
-  status       CarStatus @default(AVAILABLE) 
-  
+  make         String
+  model        String
+  year         Int
+  price        Int
+  fuel         String
+  transmission String
+  seats        Int
+  image        String
+  mileage      Int       @default(0)
+  category     String    @default("Sedan")
+  description  String?   @db.Text
+  status       CarStatus @default(AVAILABLE)
   createdAt    DateTime  @default(now())
-  updatedAt    DateTime  @default(now()) // Tự động cập nhật thời gian khi sửa
-  
-  // --- CHUẨN BỊ CHO TƯƠNG LAI (Chưa cần tạo bảng ngay) ---
-  // bookings  Booking[] 
-  // savedBy   SavedCar[]
+  updatedAt    DateTime  @updatedAt
+
+  bookings  Booking[]
+  reviews   Review[]
+  savedCars SavedCar[] // <--- THÊM DÒNG NÀY
 }
 
-enum Role {
-  USER
-  ADMIN
+enum CarStatus {
+  AVAILABLE
+  RENTED
+  MAINTENANCE
+  DELETED
 }
 
+model Booking {
+  id            String   @id @default(cuid())
+  carId         String
+  customerName  String
+  customerPhone String
+  userId        Int? // Khớp với kiểu Int của User.id
+  startDate     DateTime
+  endDate       DateTime
+  totalPrice    Float
+  status        String   @default("CONFIRMED")
+  createdAt     DateTime @default(now())
+
+  user User? @relation(fields: [userId], references: [id])
+  car  Car   @relation(fields: [carId], references: [id], onDelete: Cascade)
+}
+
+model Review {
+  id      String  @id @default(cuid())
+  carId   String
+  rating  Int
+  comment String?
+  car     Car     @relation(fields: [carId], references: [id], onDelete: Cascade)
+}
+
+model SavedCar {
+  id        String   @id @default(cuid())
+  userId    Int      // <--- SỬA THÀNH Int ĐỂ KHỚP VỚI User.id
+  carId     String
+  createdAt DateTime @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  car  Car  @relation(fields: [carId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, carId])
+}

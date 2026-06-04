@@ -1,25 +1,23 @@
-import Navbar from "@/components/Navbar";
-import "../globals.css"; // ĐÃ SỬA: Thêm một dấu chấm để ra ngoài lấy CSS
+import React from "react";
+import AuthProvider from "@/components/AuthProvider";
+import Navbar from "@/components/Navbar"; 
+import Footer from "@/components/Footer";
+import ChatBot from "@/components/ChatBot";
 
-export default function RootLayout({
-  children,
-}: Readonly<{
-  children: React.ReactNode;
-}>) {
+export default function RootLayoutGroup({ children }: { children: React.ReactNode }) {
   return (
-    <>
-      {/* Ở Layout này chúng ta KHÔNG dùng thẻ <html> và <body> nữa 
-          vì nó đã có ở Layout tổng ngoài cùng rồi.
-      */}
-      <div className="min-h-full flex flex-col">
-          {/* Navbar luôn hiện ở các trang trong group (root) */}
-          <Navbar />
-          
-          {/* pt-20 để không bị Navbar đè lên nội dung */}
-          <main className="flex-1 pt-20"> 
-            {children}
-          </main>
-      </div>
-    </>
+    <div className="flex flex-col min-h-screen">
+      <AuthProvider>
+        <Navbar /> 
+        
+        <main className="flex-grow pt-[76px]">
+          {children}
+        </main>
+
+        <Footer />
+
+        <ChatBot />
+      </AuthProvider>
+    </div>
   );
 }

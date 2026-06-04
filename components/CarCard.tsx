@@ -1,9 +1,10 @@
 import React from 'react';
 import { Fuel, Settings2, Users } from 'lucide-react';
+import Link from 'next/link'; 
+import SaveCarButton from '@/components/SaveCarButton';
 
-// Khai báo kiểu dữ liệu cho Xe (Giống như tạo Class Car trong Java)
 export interface CarProps {
-  id: number;
+  id: string; 
   make: string;
   model: string;
   year: number;
@@ -12,23 +13,31 @@ export interface CarProps {
   transmission: string;
   seats: number;
   image: string;
+  // CHỖ THAY ĐỔI 1: Thêm isSaved vào interface để nhận dữ liệu từ API
+  isSaved?: boolean; 
 }
 
 const CarCard = ({ car }: { car: CarProps }) => {
   return (
     <div className="bg-surface-container-lowest rounded-2xl p-5 border border-outline-variant/30 hover:shadow-xl transition-shadow group flex flex-col">
-        <div className="mb-4">
+        {/* Tên xe */}
+        <Link href={`/cars/${car.id}`} className="mb-4 block hover:opacity-80">
             <h3 className="font-headline text-xl font-bold">{car.make} {car.model}</h3>
             <p className="text-on-surface-variant text-sm">{car.year}</p>
-        </div>
+        </Link>
         
-        {/* Hình ảnh xe */}
+        {/* Hình ảnh và Nút lưu xe */}
         <div className="relative h-48 w-full mb-6 rounded-xl overflow-hidden bg-surface-container">
-            <img 
-                src={car.image} 
-                alt={`${car.make} ${car.model}`}
-                className="object-cover w-full h-full group-hover:scale-105 transition-transform duration-300"
-            />
+            <Link href={`/cars/${car.id}`} className="block w-full h-full">
+                <img 
+                    src={car.image} 
+                    alt={`${car.make} ${car.model}`}
+                    className="object-cover w-full h-full group-hover:scale-105 transition-transform duration-300"
+                />
+            </Link>
+
+            {/* CHỖ THAY ĐỔI 2: Truyền car.isSaved vào prop initialSaved */}
+            <SaveCarButton carId={car.id} initialSaved={car.isSaved} />
         </div>
 
         {/* Thông số kỹ thuật */}
@@ -47,14 +56,18 @@ const CarCard = ({ car }: { car: CarProps }) => {
             </div>
         </div>
 
-        {/* Giá và nút Đặt xe */}
+        {/* Giá và nút View Details */}
         <div className="mt-auto flex items-center justify-between pt-4 border-t border-outline-variant/20">
             <div className="font-headline font-bold text-2xl">
                 ${car.price} <span className="text-sm font-body text-on-surface-variant font-normal">/ day</span>
             </div>
-            <button className="bg-primary text-on-primary px-5 py-2.5 rounded-lg font-label font-bold text-sm hover:bg-primary-container transition-colors">
+            
+            <Link 
+                href={`/cars/${car.id}`}
+                className="bg-primary text-white px-5 py-2.5 rounded-lg font-label font-bold text-sm hover:bg-[#004fcd] transition-colors"
+            >
                 View Details
-            </button>
+            </Link>
         </div>
     </div>
   );

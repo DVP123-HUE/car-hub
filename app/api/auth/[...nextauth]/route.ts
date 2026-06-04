@@ -4,7 +4,6 @@ import CredentialsProvider from "next-auth/providers/credentials";
 import { prisma } from "@/lib/prisma";
 import bcrypt from "bcryptjs";
 
-// Tách authOptions ra và export để tái sử dụng ở Server Components
 export const authOptions: NextAuthOptions = {
   providers: [
     GoogleProvider({
@@ -22,49 +21,80 @@ export const authOptions: NextAuthOptions = {
           throw new Error("Vui lòng nhập đầy đủ email và mật khẩu!");
         }
 
-        // Tìm user trong database bằng Prisma
         const user = await prisma.user.findUnique({
           where: { email: credentials.email }
         });
 
-        // Nếu không có user, HOẶC user này đăng nhập bằng Google (không có password)
         if (!user || !user.password) {
           throw new Error("Email không tồn tại hoặc bạn đã đăng ký bằng Google!");
         }
 
-        // So sánh mật khẩu đã hash
         const isPasswordCorrect = await bcrypt.compare(credentials.password, user.password);
         if (!isPasswordCorrect) {
           throw new Error("Mật khẩu không chính xác!");
         }
 
-        // ĐÃ THÊM: CHỐT CHẶN XÁC THỰC OTP
         if (!user.isVerified) {
-          throw new Error("Tài khoản chưa xác thực! Vui lòng đăng ký lại hoặc kiểm tra email để xác thực.");
+          throw new Error("Tài khoản chưa xác thực! Vui lòng kiểm tra email để xác thực.");
         }
 
-        // Trả về object user nếu thành công
+        // CHỈ TRẢ VỀ DỮ LIỆU CẦN THIẾT
         return {
-          id: user.id.toString(), 
-          name: user.name,
+          id: user.id.toString(),
           email: user.email,
-          image: user.image,
+          name: user.name,
+          role: user.role,
         };
       },
     }),
   ],
   callbacks: {
-    // 1. Nhét user.id vào JWT Token
-    async jwt({ token, user }) {
+    // Xử lý tạo user Google
+    async signIn({ user, account }) {
+      if (account?.provider === "google") {
+        try {
+          const existingUser = await prisma.user.findUnique({
+            where: { email: user.email! }
+          });
+
+          if (!existingUser) {
+            await prisma.user.create({
+              data: {
+                email: user.email!,
+                name: user.name,
+                image: user.image,
+                isVerified: true,
+                role: "USER"
+              }
+            });
+          }
+          return true;
+        } catch (error) {
+          console.error("Lỗi khi lưu user Google:", error);
+          return false;
+        }
+      }
+      return true;
+    },
+
+    // OPTIMIZED JWT: KHÔNG QUERY DATABASE Ở ĐÂY
+    async jwt({ token, user, trigger, session }) {
       if (user) {
         token.id = user.id;
+        token.role = (user as any).role;
+      }
+      
+      if (trigger === "update" && session?.user) {
+        token.name = session.user.name;
       }
       return token;
     },
-    // 2. Kéo token.id ra Session để Frontend (Navbar) có thể dùng được
+
+    // OPTIMIZED SESSION: LẤY DỮ LIỆU TỪ TOKEN CÓ SẴN
     async session({ session, token }) {
       if (session.user) {
-        (session.user as any).id = token.id;
+        session.user.id = token.id as string;
+        session.user.role = token.role as string;
       }
       return session;
     }
@@ -72,7 +102,7 @@ export const authOptions: NextAuthOptions = {
   session: { strategy: "jwt" },
   secret: process.env.NEXTAUTH_SECRET,
   pages: {
-    signIn: "/login", // Custom lại trang đăng nhập
+    signIn: "/login",
   },
 };
 
