@@ -25,6 +25,6 @@ npm run dev
 Open the application and login with demo account:
 Open http://localhost:3000 in your browser. Use the following credentials to access the system:
 
-Admin Account: vanphuong5cthdg@gmail.com
+Admin Account: vanphuong5cthdg@gmail.com / V@nphuong2005
 
 User Account: sign in by Google account
